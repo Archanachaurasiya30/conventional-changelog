@@ -8,28 +8,24 @@ import semver from 'semver';
 import concat from 'concat-stream';
 
 const normalizePreset = preset => {
-  if (typeof preset?.issueUrlFormat !== 'string') {
-    return preset;
-  }
+  if (typeof preset?.issueUrlFormat !== 'string') return preset;
 
-  const { issueUrlFormat, ...presetOptions } = preset;
+  const { issueUrlFormat } = preset;
+  const formatIssueUrl = (context, reference) => {
+    const values = {
+      host: context.host,
+      owner: reference.owner || context.owner,
+      repository: reference.repository || context.repository,
+      id: reference.issue,
+      prefix: reference.prefix
+    };
 
-  return {
-    ...presetOptions,
-    formatIssueUrl: (context, reference) => {
-      const values = {
-        host: context.host,
-        owner: context.owner,
-        repository: context.repository,
-        id: reference.issue,
-        prefix: reference.prefix
-      };
-
-      return issueUrlFormat.replace(/\{\{(host|owner|repository|id|prefix)\}\}/g, (_, key) =>
-        values[key] ?? ''
-      );
-    }
+    return issueUrlFormat.replace(/{{(host|owner|repository|id|prefix)}}/g, (_, key) =>
+      values[key] ?? ''
+    );
   };
+
+  return { formatIssueUrl, ...preset };
 };
 // Wrapper function to provide backward compatibility with the old API
 async function conventionalChangelog(
@@ -113,7 +109,7 @@ class ConventionalChangelog extends Plugin {
       const bumper = new Bumper();
 
       if (options.preset) {
-        bumper.loadPreset(normalizePreset(options.preset));
+        bumper.loadPreset(options.preset);
       }
 
       const tagPrefix = this.getTagPrefix(latestVersion);

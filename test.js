@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { mock, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import fs from 'node:fs';
@@ -29,7 +27,7 @@ const log = {
 };
 
 const namespace = 'conventional-changelog';
-const pathname = fileURLToPath(new URL('./index.js', import.meta.url));
+const { pathname } = new URL('./index.js', import.meta.url);
 const preset = { name: 'angular' };
 
 const getOptions = (options, git = { commit: false, tag: false }) => [
@@ -611,18 +609,19 @@ test('should support legacy issueUrlFormat in preset config', async () => {
   sh.exec(`git tag 1.0.0`);
   sh.ShellString('bar').toEnd('bar');
   sh.exec(`git add bar`);
-  sh.exec(`git commit -m "fix(bar): fix bar" -m "Refs: #123"`);
+  sh.exec(`git commit -m "fix(bar): fix bar" -m "Refs: PROJ-123"`);
 
   const options = getOptions({
     context: { linkReferences: true },
     preset: {
       name: 'conventionalcommits',
-      issueUrlFormat: 'https://example.com/{{id}}'
+      issuePrefixes: ['PROJ-'],
+      issueUrlFormat: 'https://example.com/browse/{{prefix}}{{id}}'
     }
   });
   const { changelog } = await runTasks(...options);
 
-  assert.match(changelog, /https:\/\/example\.com\/123/);
+  assert.match(changelog, /\[PROJ-123\]\(https:\/\/example\.com\/browse\/PROJ-123\)/);
 });
 
 test('should respect a custom tag prefix when computing the recommended bump (#80)', async () => {
