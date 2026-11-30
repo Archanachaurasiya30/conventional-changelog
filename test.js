@@ -605,7 +605,7 @@ test('should apply custom issuePrefixes from parserOpts', async () => {
   }
 });
 
-test('should support string formatIssueUrl in preset config', async () => {
+test('should support legacy issueUrlFormat in preset config', async () => {
   setup();
 
   sh.exec(`git tag 1.0.0`);
@@ -617,7 +617,7 @@ test('should support string formatIssueUrl in preset config', async () => {
     context: { linkReferences: true },
     preset: {
       name: 'conventionalcommits',
-      formatIssueUrl: 'https://example.com/{{id}}'
+      issueUrlFormat: 'https://example.com/{{id}}'
     }
   });
   const { changelog } = await runTasks(...options);

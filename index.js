@@ -8,19 +8,29 @@ import semver from 'semver';
 import concat from 'concat-stream';
 
 const normalizePreset = preset => {
-  if (typeof preset?.formatIssueUrl !== 'string') {
+  if (typeof preset?.issueUrlFormat !== 'string') {
     return preset;
   }
 
-  const formatIssueUrl = preset.formatIssueUrl;
+  const { issueUrlFormat, ...presetOptions } = preset;
 
   return {
-    ...preset,
-    formatIssueUrl: (_context, reference) =>
-      formatIssueUrl.replace(/\{\{id\}\}/g, reference.issue)
+    ...presetOptions,
+    formatIssueUrl: (context, reference) => {
+      const values = {
+        host: context.host,
+        owner: context.owner,
+        repository: context.repository,
+        id: reference.issue,
+        prefix: reference.prefix
+      };
+
+      return issueUrlFormat.replace(/\{\{(host|owner|repository|id|prefix)\}\}/g, (_, key) =>
+        values[key] ?? ''
+      );
+    }
   };
 };
-
 // Wrapper function to provide backward compatibility with the old API
 async function conventionalChangelog(
   options = {},

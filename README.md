@@ -89,6 +89,8 @@ Use an object with `name` and `types` to use a custom preset:
 ```
 
 This is passed as the first argument to [`bumper.loadPreset`][16] (in both bumper and changelog writer).
+For backward compatibility, `preset.issueUrlFormat` accepts a URL template string with
+the placeholders `{{host}}`, `{{owner}}`, `{{repository}}`, `{{id}}`, and `{{prefix}}`.
 
 With the `conventionalcommits` preset, `types[].effect` controls changelog visibility and recommended bumps for
 non-breaking commits:
